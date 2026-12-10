@@ -211,8 +211,8 @@ changes, from a `scripts` checkout:
 ```sh
 cd my-scripts-ui
 bun install
-bun run build:score-pdf   # writes ../python/audio-to-score/web/vendor/score-pdf-bridge.js
-cp ../python/audio-to-score/web/vendor/score-pdf-bridge.js ~/Documents/GIT/Piano-to-score/web/vendor/
+bun run build:score-pdf   # writes build/score-pdf-bridge.js
+cp build/score-pdf-bridge.js ~/Documents/GIT/Piano-to-score/web/vendor/
 ```
 
 Each SVG is limited to 25 MB and the set to 50 MB. Files should contain self-contained
