@@ -6,15 +6,27 @@ printed piano scores and adds note names, pitch colors, or both to the original 
 Both tools run locally and share the same queue and download storage.
 Uploaded sheets are annotated directly; Verovio remains the renderer for audio transcriptions.
 
-## PDF recognition setup
+## Setup
 
-Install Python dependencies from `requirements.txt`, including PyMuPDF, and the
-Chromium renderer:
+Needs [uv](https://docs.astral.sh/uv/) and Homebrew. From the repository root:
 
 ```sh
-uv pip install --python .venv/bin/python -r requirements.txt
+uv venv -p 3.11 .venv
+uv pip install -p .venv -r requirements.txt
 .venv/bin/python -m playwright install --only-shell chromium
+brew install ffmpeg fluid-synth
+mkdir -p soundfonts && curl -L -o soundfonts/GeneralUser-GS.sf2 \
+  https://github.com/mrbumpy409/GeneralUser-GS/raw/main/GeneralUser-GS.sf2
+git config core.hooksPath .githooks
 ```
+
+`.venv/`, `soundfonts/` and `.tools/` are not committed. The last line enables the
+shared `commit-msg` hook, which strips AI attribution trailers from commit messages.
+
+## PDF recognition setup
+
+The Python dependencies (including PyMuPDF) and the Chromium renderer come from
+[Setup](#setup).
 
 Install [Audiveris](https://github.com/Audiveris/audiveris/releases) for your platform.
 On macOS, place `Audiveris.app` in `/Applications` or this project's `.tools` folder.
@@ -54,9 +66,10 @@ Score it with `.venv/bin/python benchmark.py --homr`.
 
 ### AI coloring setup (optional)
 
+oemer itself comes from `requirements.txt`; only its model needs downloading:
+
 ```sh
-uv pip install -p .venv oemer==0.1.5 numpy==1.24.3 opencv-python==4.11.0.86
-curl -L -o .venv/lib/python3.10/site-packages/oemer/checkpoints/seg_net/model.onnx \
+curl -L -o .venv/lib/python3.11/site-packages/oemer/checkpoints/seg_net/model.onnx \
   https://github.com/BreezeWhite/oemer/releases/download/checkpoints/2nd_model.onnx
 ```
 
@@ -188,14 +201,18 @@ to a vector PDF at their intrinsic dimensions, without added margins or re-engra
 They then use the same original-page annotation flow. SVG input still needs music
 recognition; a drawing does not necessarily contain pitch metadata.
 
-This reuses `my-scripts-ui/src/utils/svg-to-pdf.ts` through the small browser entry
-`my-scripts-ui/src/utils/score-pdf-bridge.ts`. Its bundled dependencies are served
-locally, so the Next.js app does not need to run. To rebuild after converter changes:
+The converter is the SVG-to-PDF tool from
+[DereckAn/scripts](https://github.com/DereckAn/scripts) (`my-scripts-ui/src/utils/svg-to-pdf.ts`),
+bundled through `my-scripts-ui/src/utils/score-pdf-bridge.ts` into
+`web/vendor/score-pdf-bridge.js`. The bundle is committed here and served locally, so
+neither repository nor the Next.js app needs to run. To rebuild it after converter
+changes, from a `scripts` checkout:
 
 ```sh
-cd ../../my-scripts-ui
+cd my-scripts-ui
 bun install
-bun run build:score-pdf
+bun run build:score-pdf   # writes ../python/audio-to-score/web/vendor/score-pdf-bridge.js
+cp ../python/audio-to-score/web/vendor/score-pdf-bridge.js ~/Documents/GIT/Piano-to-score/web/vendor/
 ```
 
 Each SVG is limited to 25 MB and the set to 50 MB. Files should contain self-contained

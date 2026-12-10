@@ -4,3 +4,4 @@ __pycache__/
 soundfonts/
 .tools/
 my-songs/
+.claude/settings.local.json
