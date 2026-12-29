@@ -5,3 +5,6 @@ soundfonts/
 .tools/
 my-songs/
 .claude/settings.local.json
+
+# Dependencies
+node_modules/
